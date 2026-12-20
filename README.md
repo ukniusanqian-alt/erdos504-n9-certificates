@@ -48,8 +48,8 @@ solution of Erdős Problem 504, it is not a Lean proof, and no claim to any priz
 ## Verifying
 
 Requirements: Python ≥ 3.8 (standard library only), a C compiler, `curl`, about 5 GB of disk. With the default
-12 worker processes the checks use up to 12 GB of RAM; with `--jobs 1` they need about 3 GB and take several
-times longer.
+12 worker processes the checks use up to 12 GB of RAM; with `--jobs 1` they need about 5 GB and take about
+three times as long (`run_324.py`: 19 minutes).
 
 ```sh
 git clone https://github.com/ukniusanqian-alt/erdos504-n9-certificates
