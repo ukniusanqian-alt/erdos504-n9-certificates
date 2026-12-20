@@ -1,13 +1,27 @@
 #!/bin/sh
-# Download the certificates and the five proof files from the GitHub release and check their SHA-256.
+# Download the certificates and the proof files from the GitHub releases and check their SHA-256.
+#   sh fetch.sh        everything (about 2.7 GB)
+#   sh fetch.sh 324    only what run_324.py needs (about 0.3 GB)
+#   sh fetch.sh 327    only what run_all.py needs (about 2.4 GB)
 set -e
-BASE="https://github.com/ukniusanqian-alt/erdos504-n9-certificates/releases/download/v1.0"
+REPO="https://github.com/ukniusanqian-alt/erdos504-n9-certificates/releases/download"
 cd "$(dirname "$0")"
 mkdir -p proofs
-[ -f certificates.tar.xz ] || curl -L --fail -o certificates.tar.xz "$BASE/certificates.tar.xz"
-for f in f3k134 f5k156 f7k24 f7k23-154 half; do
-  [ -f "proofs/$f.lrat.xz" ] || curl -L --fail -C - -o "proofs/$f.lrat.xz" "$BASE/$f.lrat.xz"
-done
-if command -v sha256sum >/dev/null 2>&1; then sha256sum -c SHA256SUMS; else shasum -a 256 -c SHA256SUMS; fi
-tar -xJf certificates.tar.xz
-echo "ready: now run  python3 verify/run_all.py"
+get() { [ -f "$2" ] || curl -L --fail -C - -o "$2" "$REPO/$1"; }
+WHAT="${1:-all}"
+: > .fetched
+if [ "$WHAT" = all ] || [ "$WHAT" = 327 ]; then
+  get v1.0/certificates.tar.xz certificates.tar.xz
+  for f in f3k134 f5k156 f7k24 f7k23-154 half; do get "v1.0/$f.lrat.xz" "proofs/$f.lrat.xz"; done
+  grep -E ' (certificates\.tar\.xz|proofs/(f3k134|f5k156|f7k24|f7k23-154|half)\.lrat\.xz)$' SHA256SUMS >> .fetched
+fi
+if [ "$WHAT" = all ] || [ "$WHAT" = 324 ]; then
+  get v1.1/certificates-324.tar.xz certificates-324.tar.xz
+  for g in 151 152 153 154 155; do get "v1.1/324-$g.lrat.xz" "proofs/324-$g.lrat.xz"; done
+  grep -E ' (certificates-324\.tar\.xz|proofs/324-15[1-5]\.lrat\.xz)$' SHA256SUMS >> .fetched
+fi
+if command -v sha256sum >/dev/null 2>&1; then sha256sum -c .fetched; else shasum -a 256 -c .fetched; fi
+rm -f .fetched
+[ -f certificates.tar.xz ] && tar -xJf certificates.tar.xz
+[ -f certificates-324.tar.xz ] && tar -xJf certificates-324.tar.xz
+echo "ready: now run  python3 verify/run_all.py  and  python3 verify/run_324.py"
