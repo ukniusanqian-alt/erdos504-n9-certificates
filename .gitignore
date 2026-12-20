@@ -1,9 +1,11 @@
 data/
 data324/
+data323/
 proofs/
 build/
 certificates.tar.xz
 certificates-324.tar.xz
+certificates-323.tar.xz
 __pycache__/
 *.pyc
 .fetched

@@ -1,21 +1,22 @@
-# Erdős Problem 504, the case n = 9: every 324 points in the plane determine an angle of at least 160°
+# Erdős Problem 504, the case n = 9: every 323 points in the plane determine an angle of at least 160°
 
-**Result (computer-assisted, not formalised).** A width-17 "TB configuration" has at most **323** points.
+**Result (computer-assisted, not formalised).** A width-17 "TB configuration" has at most **322** points.
 Together with the Lean reduction of Christopher Hamilton's
 [`erdos504-lean`](https://github.com/hamiltoneyeinc/erdos504-lean), this gives:
 
-> Among any 324 distinct points in the plane there are three, x, z, y, with angle ∠xzy ≥ 160° = (1 − 1/9)·π.
+> Among any 323 distinct points in the plane there are three, x, z, y, with angle ∠xzy ≥ 160° = (1 − 1/9)·π.
 
 Since Szekeres' construction gives, for every ε > 0, 512 points with all angles below 160° + ε, the minimax angle
 of [Erdős Problem 504](https://www.erdosproblems.com/504) (Blumenthal's problem) is exactly 160° for every
-324 ≤ N ≤ 512.
+323 ≤ N ≤ 512.
 
 This repository contains the certificates, the SAT proofs and a small self-contained program that re-checks
-all of it from scratch in about ten minutes.
+all of it from scratch in about twenty-five minutes.
 
 *History.* Release v1.0 (20 December 2026) proved the bound 326, i.e. the statement for 327 points. Release v1.1
-(same day) adds five further statements that bring it to 323. Everything from v1.0 is unchanged and still
-checked by `verify/run_all.py`; the new part is checked by `verify/run_324.py`.
+(same day) added five statements that brought it to 323, and release v1.2 (same day) adds six stronger ones that
+bring it to 322. The earlier parts are unchanged: `verify/run_all.py` checks part I, `verify/run_324.py` part II
+and `verify/run_323.py` part III.
 
 ## Where this sits
 
@@ -27,10 +28,10 @@ as far as we know, is:
 |---|---|---|
 | `uniformStrideCap` in `erdos504-lean` (Lean) | N ≤ 338 | 339 ≤ N ≤ 512 |
 | sweep-rigidity bound in the `advancements-202612` archive of the same repository (written proof) | N ≤ 334 | 335 ≤ N ≤ 512 |
-| **this repository** (certificates + SAT proofs) | **N ≤ 323** | **324 ≤ N ≤ 512** |
+| **this repository** (certificates + SAT proofs) | **N ≤ 322** | **323 ≤ N ≤ 512** |
 | conjectured | N ≤ 320 | 321 ≤ N ≤ 512 |
 
-So for n = 9 the cases N = 321, 322, 323 remain. This is a finite computation for one value of n. It is **not** a
+So for n = 9 the cases N = 321 and 322 remain. This is a finite computation for one value of n. It is **not** a
 solution of Erdős Problem 504, it is not a Lean proof, and no claim to any prize is made.
 
 ## What exactly is proved, and on what it rests
@@ -42,25 +43,30 @@ solution of Erdős Problem 504, it is not a Lean proof, and no claim to any priz
 2. **From a TBConfig to words (elementary, below).** A `TBConfig N 17` yields N distinct binary words of a very
    restricted kind, together with "directions" satisfying a betweenness law. The finite part of this step is
    checked exhaustively by `verify/bridge_check.py`; the rest is a ten-line argument given below.
-3. **The finite statement (this repository).** No 324 words can satisfy those conditions. This is what the
-   certificates and SAT proofs establish and what `verify/run_all.py` and `verify/run_324.py` re-check.
+3. **The finite statement (this repository).** No 323 words can satisfy those conditions. This is what the
+   certificates and SAT proofs establish and what `verify/run_all.py` and `verify/run_323.py` re-check
+   (`verify/run_324.py` re-checks the weaker statements of release v1.1).
 
 ## Verifying
 
-Requirements: Python ≥ 3.8 (standard library only), a C compiler, `curl`, about 5 GB of disk. With the default
+Requirements: Python ≥ 3.8 (standard library only), a C compiler, `curl`, about 7 GB of disk. With the default
 12 worker processes the checks use up to 12 GB of RAM; with `--jobs 1` they need about 5 GB and take about
 three times as long (`run_324.py`: 19 minutes).
 
 ```sh
 git clone https://github.com/ukniusanqian-alt/erdos504-n9-certificates
 cd erdos504-n9-certificates
-sh fetch.sh                  # certificates (0.1 GB) and ten proofs (2.6 GB) from the two releases; checks SHA-256
+sh fetch.sh                  # certificates (0.3 GB) and sixteen proofs (2.6 GB) from the three releases; checks SHA-256
 python3 verify/bridge_check.py
 python3 verify/run_all.py       # layer caps 17, 133, 155, 23 (and the bound 326 of release v1.0)
-python3 verify/run_324.py       # the five statements that give 323
+python3 verify/run_323.py       # the six statements that give 322
+python3 verify/run_324.py       # optional: the five statements of release v1.1 (bound 323)
 python3 verify/tamper_test.py   # optional: damaged certificates must be rejected (part I)
 python3 verify/tamper_324.py    # optional: the same for part II
+python3 verify/tamper_324.py --data data323     # optional: the same for part III
 ```
+
+For the bound 322 alone, `sh fetch.sh 327 && sh fetch.sh 323` followed by `run_all.py` and `run_323.py` is enough.
 
 `run_all.py` re-derives every "these words cannot occur together" fact with its own complete search, rebuilds
 five CNF formulas, and feeds each LRAT proof to the checker `verify/rup.c` (80 lines, RUP steps only). On a
@@ -84,8 +90,20 @@ With five-flip <= 155 and seven-flip <= 23 (run_all.py):  five-flip + seven-flip
 Hence a width-17 configuration has at most 17 + 133 + 173 = 323 points.
 ```
 
-The bound 323 needs from `run_all.py` only the four layer caps (formulas `f3k134`, `f5k156`, `f7k24` and the
-direct count for the first layer); branches A and B of part I are implied by part II and are kept as they were.
+`run_323.py` is the same program applied to the certificates of part III (`data323/`). It takes about thirteen
+minutes on the same laptop (the six statements side by side, the longest needs eleven minutes; 11 GB of RAM
+in total, 2.6 GB for the largest process). Expected last lines:
+
+```
+ALL CHECKS PASSED.
+Checked:  five-flip layer >= g  =>  seven-flip layer <= 172 - g   for g = 150, ..., 155.
+With five-flip <= 155 and seven-flip <= 23 (run_all.py):  five-flip + seven-flip <= 172 in every case.
+Hence a width-17 configuration has at most 17 + 133 + 172 = 322 points.
+```
+
+The bound 322 needs from `run_all.py` only the four layer caps (formulas `f3k134`, `f5k156`, `f7k24` and the
+direct count for the first layer). Branches A and B of part I and all of part II are implied by part III; they
+are kept as they were.
 
 ## The word model
 
@@ -212,10 +230,46 @@ encoding (rebuilt), the symmetry break, or one of the facts it has established i
 if justified, so the published formulas need not be, and are not, rebuilt byte for byte here. The formulas are
 in the certificate archive (`data324/b*/input.cnf.xz`).
 
+## Structure of the proof, part III: at most 322 points
+
+Six statements, for g = 150, …, 155 and with one word less in the seven-flip layer than in part II:
+
+| statement | recorded stages | eliminations replayed | variables / clauses of the formula | proof (xz) |
+|---|---|---|---|---|
+| n₅ ≥ 150 ⇒ n₇ ≤ 22 | 1 | 2,792 | 6,802 / 823,196 | 5.6 MB |
+| n₅ ≥ 151 ⇒ n₇ ≤ 21 | 5 | 2,514 | 8,240 / 909,216 | 9.7 MB |
+| n₅ ≥ 152 ⇒ n₇ ≤ 20 | 8 | 2,082 | 9,680 / 1,103,224 | 18 MB |
+| n₅ ≥ 153 ⇒ n₇ ≤ 19 | 17 | 1,804 | 11,117 / 1,022,370 | 8.7 MB |
+| n₅ ≥ 154 ⇒ n₇ ≤ 18 | 12 | 1,604 | 12,557 / 1,207,776 | 19 MB |
+| n₅ ≥ 155 ⇒ n₇ ≤ 17 | 7 | 1,537 | 13,993 / 1,027,980 | 9.5 MB |
+
+If n₅ ≤ 149 then n₅ + n₇ ≤ 149 + 23; otherwise the statement for g = n₅ applies. In every case n₅ + n₇ ≤ 172,
+hence N ≤ 17 + 133 + 172 = 322.
+
+The setting is that of part II with K = 173 − g. The chains are longer, and three further kinds of steps occur:
+
+* **Longer forbidden sets inside the searches.** In part II the exact searches respected the forbidden triples
+  and quadruples. Where a stage needs it, they now also respect the forbidden sets of 5 to 12 words: once all
+  but two words of such a set are chosen, the remaining two cannot both be added.
+* **Cross-layer certificates with a pinned direction.** Pin d(i, j) = k. A five-flip word x is excluded if the
+  seven-flip words that survive the short-arc filtering together with i, j and x contain no K − 2 words that
+  can occur together (the same exact search on the thinned graph; if necessary separately for every possible
+  pair of directions from i and from j to x). A weighted cover of the five-flip words that are not excluded
+  then bounds the five-flip layer as before; if the bound is below g, k is removed from R[i][j]. There are 981
+  such certificates with 609,352 exclusions in total.
+* **Sets excluded at a stage.** A set X of four to seven seven-flip words fails the filtering under the
+  direction table and the local facts reached at some stage; or X excludes five-flip words in this way and a
+  cover of the others gives a bound below g. From that stage on X is a forbidden set (452 certificates, all in
+  the statement for g = 153).
+
+The pool of part III has 10,018 seeds, 8,802 covers and 2,052 covers with a pinned direction. As in part II the
+verifier re-computes all of them, replays every search, reproduces the recorded direction table after each of
+the 50 stages, and accepts a clause of a formula only if it has established the corresponding fact itself.
+
 ## Formulas and proofs
 
-SHA-256 of the formulas (the first five are rebuilt by `run_all.py`, the last five are shipped and audited by
-`run_324.py`) and of the proof files in the releases:
+SHA-256 of the formulas (the first five are rebuilt by `run_all.py`, the others are shipped and audited by
+`run_324.py` and `run_323.py`) and of the proof files in the releases:
 
 | formula | SHA-256 of the `.cnf` | SHA-256 of the `.lrat.xz` |
 |---|---|---|
@@ -229,9 +283,15 @@ SHA-256 of the formulas (the first five are rebuilt by `run_all.py`, the last fi
 | `324-153` (in `data324/b153/input.cnf.xz`) | `03ffcdeab5065fe9cbb1c8bb4de256e03b3c0d1eab54ee32a5417f0fcb79f2ae` | `c9f1e9bd31ff3f0182ab457f1e4ae46c946b037ff9c942494f50d8ec51b9816a` |
 | `324-154` (in `data324/b154/input.cnf.xz`) | `67a363a22f20c8d6986c64ba473f5245405f7c27057d87fcdd6d49c95c3ed264` | `516fcbac720fef87145ad2b4121f78fb0635011d1fdebea4908fc23bf50ee100` |
 | `324-155` (in `data324/b155/input.cnf.xz`) | `bf5837a2fdb3484acb2473932bd21a6f19653d62983bea7eca8c9be9da964187` | `2111b2052e1987ccc6536c7669ae5b1845e0dfe9e999d4acbed051a74b58e10b` |
+| `323-150` (in `data323/b150/input.cnf.xz`) | `64856f2525a5ff2f28077c2624ae30457ca4ba2a33b45c9a089d0185cc2562d4` | `f439784c7386d3959acf18a1ebd3967d030f7bb5052b244ded92cc37d7069fd3` |
+| `323-151` (in `data323/b151/input.cnf.xz`) | `fa505b8a822016adab941dc5018baf6ed1756094ba6df4761f3232d735261f9e` | `0011bac2041d52665b70bc0844c71a257ef4cd2d9836c7c50579386ed4f0ddf2` |
+| `323-152` (in `data323/b152/input.cnf.xz`) | `efd85e580b0cbcf8033977642a783dbdc253353efdd329f2bcd7b0df1d92cc8e` | `d3052c4144f33bc2fbc6d1c5c6e21061e5ff5776159d9bfba33b49a14d5ce74b` |
+| `323-153` (in `data323/b153/input.cnf.xz`) | `b2774d3440281138f391854c5f87d804d93b0bedaeeda7da02948a61ea4f2aff` | `b0ba2c7522ec3b11a8f91ac4516357980c0e7e0cfd3031501a08d1f15cef50ec` |
+| `323-154` (in `data323/b154/input.cnf.xz`) | `c5a7671bb90ba92f088450b45018f58ca6e50a2a7a1959def3af23a4e9a14c1e` | `bf5f64bb3b310b8a09c0229b9e9a3e207319830caf64a4a058dd4903addd10c9` |
+| `323-155` (in `data323/b155/input.cnf.xz`) | `145c8052185839cb023a38a2c3aeddba05cea1099c0895e87ed8092191b5b3a9` | `fcc3a197f8f45591e4b4605af18a7b31000127723dab19134a4a032c5a6440b9` |
 
 The proofs of part I were produced with CaDiCaL 1.9.5 (DRAT) and converted to LRAT with DRAT-trim; those of
-part II were written directly in LRAT by CaDiCaL 2.1.2. All of them contain only RUP steps, so the checker needs
+parts II and III were written directly in LRAT by CaDiCaL 2.1.2. All of them contain only RUP steps, so the checker needs
 nothing beyond unit propagation along the given hints.
 
 ## How this was produced, and by whom
@@ -247,16 +307,19 @@ nothing beyond unit propagation along the given hints.
   run) and follows a different route: all certificates go into one pool and are admitted by their re-computed
   cost, local facts are accumulated over the stages, and the formulas are audited clause by clause instead of
   being regenerated. The recorded direction tables are nevertheless reproduced bit for bit at every stage.
+* For part III the same verifier was extended by the three new kinds of steps, again after reading the first
+  agent's checking programs for them and without running these. The earlier checks were repeated with the
+  extended verifier.
 * The author set up and ran both agents and provided the computing time. No human has checked the mathematics
   line by line. This README was written with AI assistance.
 
 ## Limitations
 
 * Nothing here is formalised. The result depends on the Lean reduction cited above, on the short argument in
-  "From TBConfig to words", and on the correctness of about 1,900 lines of Python and 230 lines of C in `verify/`.
+  "From TBConfig to words", and on the correctness of about 2,200 lines of Python and 340 lines of C in `verify/`.
 * The two implementations agree on every formula, but they share the mathematical design. An independent
   re-derivation of the encodings from the definitions would be a valuable further check.
-* The cases N = 321, 322, 323 are not covered. Work on them continues with the same method; results will be
+* The cases N = 321 and 322 are not covered. Work on them continues with the same method; results will be
   added here once they have passed the same re-verification.
 
 ## Files
@@ -271,9 +334,10 @@ verify/branch_b.py     trees and formula of branch B
 verify/rup.c           LRAT checker (RUP steps only)
 verify/bridge_check.py exhaustive check used in "From TBConfig to words"
 verify/tamper_test.py  negative tests for part I
-verify/run_324.py      entry point of part II (the five statements)
+verify/run_324.py      the verifier of parts II and III; run directly it checks part II (the five statements)
+verify/run_323.py      entry point of part III (the six statements): run_324.py applied to data323/
 verify/dirkern.c       short-arc filtering and exact clique search used by run_324.py
-verify/tamper_324.py   negative tests for part II
+verify/tamper_324.py   negative tests for parts II and III
 fetch.sh, SHA256SUMS   download and integrity check of the release files
 ```
 
