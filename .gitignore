@@ -1,0 +1,6 @@
+data/
+proofs/
+build/
+certificates.tar.xz
+__pycache__/
+*.pyc
