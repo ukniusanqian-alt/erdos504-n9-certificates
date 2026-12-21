@@ -1,6 +1,7 @@
 #!/bin/sh
 # Download the certificates and the proof files from the GitHub releases and check their SHA-256.
-#   sh fetch.sh        everything (about 3.2 GB)
+#   sh fetch.sh        everything (about 3.6 GB)
+#   sh fetch.sh 321    only what run_321.py needs (about 0.4 GB)
 #   sh fetch.sh 322    only what run_322.py needs (about 0.3 GB)
 #   sh fetch.sh 323    only what run_323.py needs (about 0.2 GB)
 #   sh fetch.sh 324    only what run_324.py needs (about 0.3 GB)
@@ -32,10 +33,17 @@ if [ "$WHAT" = all ] || [ "$WHAT" = 322 ]; then
   get v1.3/322-b133.lrat.xz proofs/322-b133.lrat.xz
   grep -E ' (certificates-322\.tar\.xz|proofs/322-b133\.lrat\.xz)$' SHA256SUMS >> .fetched
 fi
+if [ "$WHAT" = all ] || [ "$WHAT" = 321 ]; then
+  get v1.4/certificates-321.tar.xz certificates-321.tar.xz
+  get v1.4/321-a.lrat.xz proofs/321-a.lrat.xz
+  get v1.4/321-b.lrat.xz proofs/321-b.lrat.xz
+  grep -E ' (certificates-321\.tar\.xz|proofs/321-[ab]\.lrat\.xz)$' SHA256SUMS >> .fetched
+fi
 if command -v sha256sum >/dev/null 2>&1; then sha256sum -c .fetched; else shasum -a 256 -c .fetched; fi
 rm -f .fetched
 [ -f certificates.tar.xz ] && tar -xJf certificates.tar.xz
 [ -f certificates-324.tar.xz ] && tar -xJf certificates-324.tar.xz
 [ -f certificates-323.tar.xz ] && tar -xJf certificates-323.tar.xz
 [ -f certificates-322.tar.xz ] && tar -xJf certificates-322.tar.xz
-echo "ready: now run  python3 verify/run_all.py,  python3 verify/run_323.py  and  python3 verify/run_322.py  (and, optionally, verify/run_324.py)"
+[ -f certificates-321.tar.xz ] && tar -xJf certificates-321.tar.xz
+echo "ready: now run  python3 verify/run_all.py,  verify/run_323.py,  verify/run_322.py  and  verify/run_321.py  (and, optionally, verify/run_324.py)"

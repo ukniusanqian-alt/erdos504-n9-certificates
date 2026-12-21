@@ -1,40 +1,60 @@
-# Erdős Problem 504, the case n = 9: every 322 points in the plane determine an angle of at least 160°
+# Erdős Problem 504, the case n = 9: every 321 points in the plane determine an angle of at least 160°
 
-**Result (computer-assisted, not formalised).** A width-17 "TB configuration" has at most **321** points.
+**Result (computer-assisted, not formalised).** A width-17 "TB configuration" has at most **320** points.
 Together with the Lean reduction of Christopher Hamilton's
 [`erdos504-lean`](https://github.com/hamiltoneyeinc/erdos504-lean), this gives:
 
-> Among any 322 distinct points in the plane there are three, x, z, y, with angle ∠xzy ≥ 160° = (1 − 1/9)·π.
+> Among any 321 distinct points in the plane there are three, x, z, y, with angle ∠xzy ≥ 160° = (1 − 1/9)·π.
 
 Since Szekeres' construction gives, for every ε > 0, 512 points with all angles below 160° + ε, the minimax angle
 of [Erdős Problem 504](https://www.erdosproblems.com/504) (Blumenthal's problem) is exactly 160° for every
-322 ≤ N ≤ 512.
+321 ≤ N ≤ 512. This is the whole range for which Sendov's formula predicts the value 160°.
+
+**This statement about points in the plane is not new.** A computer-assisted proof of it was proposed on
+19 December 2026 by `jangsa` in [pull request #1](https://github.com/SeanHiseman/erdos504-sendov-substitution/pull/1)
+to S. Hiseman's repository, before the first release of this one; we overlooked it until 21 December, and the
+earlier versions of this README wrongly presented our bounds as the best public ones. What this repository
+adds is an independent derivation and the bound for the discrete structure itself, which that proof does not
+address; see "Where this sits".
 
 This repository contains the certificates, the SAT proofs and a small self-contained program that re-checks
 all of it from scratch in about twenty-five minutes.
-A separate, self-contained certificate for width 15 (n = 8) is in [`width15/`](width15/README.md).
+A separate re-derivation of the (known) layer caps for width 15 (n = 8) is in [`width15/`](width15/README.md).
 
 *History.* Release v1.0 (20 December 2026) proved the bound 326, i.e. the statement for 327 points. Release v1.1
 (same day) added five statements that brought it to 323, and release v1.2 (same day) six stronger ones that
 brought it to 322. Release v1.3 (21 December 2026) adds one statement of a different kind, about the three-flip
-and five-flip layers, that brings it to 321. The earlier parts are unchanged: `verify/run_all.py` checks part I,
-`verify/run_324.py` part II, `verify/run_323.py` part III and `verify/run_322.py` part IV.
+and five-flip layers, that brings it to 321, and release v1.4 (same day) one about families with 17 one-flip and 132 three-flip words that
+brings it to 320, the value predicted by Sendov's formula. The same version corrects the account of earlier
+work (see above and "Where this sits"). The earlier parts are unchanged: `verify/run_all.py`
+checks part I, `verify/run_324.py` part II, `verify/run_323.py` part III, `verify/run_322.py` part IV and
+`verify/run_321.py` part V.
 
 ## Where this sits
 
 Sendov's formula predicts the value (1 − 1/n)·π for 2^(n−1) + 2^(n−3) < N ≤ 2^n. For n = 9 this is the range
-321 ≤ N ≤ 512. The general proof of the lower bound has a known gap, and what is publicly established for n = 9,
-as far as we know, is:
+321 ≤ N ≤ 512. The general proof of the lower bound has a known gap. For n = 9 the public record that we know
+of is:
 
-| source | all angles < 160° forces | so the value 160° is known for |
+| source | all angles < 160° forces | so the value 160° follows for |
 |---|---|---|
 | `uniformStrideCap` in `erdos504-lean` (Lean) | N ≤ 338 | 339 ≤ N ≤ 512 |
 | sweep-rigidity bound in the `advancements-202612` archive of the same repository (written proof) | N ≤ 334 | 335 ≤ N ≤ 512 |
-| **this repository** (certificates + SAT proofs) | **N ≤ 321** | **322 ≤ N ≤ 512** |
-| conjectured | N ≤ 320 | 321 ≤ N ≤ 512 |
+| [pull request #1](https://github.com/SeanHiseman/erdos504-sendov-substitution/pull/1) by `jangsa` to `erdos504-sendov-substitution`, note `PLANAR17.md` (19 December 2026): a proposed computer-assisted proof for point sets in the plane, which uses the order of the points along a sweep; open and unmerged when we looked (21 December); not checked by us | N ≤ 320 | 321 ≤ N ≤ 512 |
+| **this repository** (certificates + SAT proofs), for every `TBConfig N 17` | **N ≤ 320** | **321 ≤ N ≤ 512** |
+| predicted by Sendov's formula | N ≤ 320 | 321 ≤ N ≤ 512 |
 
-So for n = 9 only the case N = 321 remains. This is a finite computation for one value of n. It is **not** a
-solution of Erdős Problem 504, it is not a Lean proof, and no claim to any prize is made.
+So the statement for points in the plane was first announced in that pull request. The note there says that it
+"uses the planar order, so the larger question about arbitrary discrete labelings at width 17 remains open here",
+and Metavert's [note](https://github.com/metavert-io/erdos-504/blob/main/note/NOTE.md) (version 2.0.1,
+10 December 2026) lists the corresponding finite statement, D(8), as open. Our bound is of this second kind: it
+holds for every labelable family of width-17 words (see "The word model"), with no reference to an order of the
+points. As far as we can tell from the definitions, "no labelable family of 321 words" is exactly D(8) of that
+note (its maximal valid sets are our words, its cyclic realisations our labellings); and as far as we know it
+had not been proved before. We may again have overlooked something: corrections are welcome.
+
+This is a finite computation for one value of n. It is **not** a solution of Erdős Problem 504, it is not a Lean
+proof, and no claim to any prize is made.
 
 ## What exactly is proved, and on what it rests
 
@@ -45,33 +65,36 @@ solution of Erdős Problem 504, it is not a Lean proof, and no claim to any priz
 2. **From a TBConfig to words (elementary, below).** A `TBConfig N 17` yields N distinct binary words of a very
    restricted kind, together with "directions" satisfying a betweenness law. The finite part of this step is
    checked exhaustively by `verify/bridge_check.py`; the rest is a ten-line argument given below.
-3. **The finite statement (this repository).** No 322 words can satisfy those conditions. This is what the
-   certificates and SAT proofs establish and what `verify/run_all.py`, `verify/run_323.py` and
-   `verify/run_322.py` re-check (`verify/run_324.py` re-checks the weaker statements of release v1.1).
+3. **The finite statement (this repository).** No 321 words can satisfy those conditions. This is what the
+   certificates and SAT proofs establish and what `verify/run_all.py`, `verify/run_323.py`,
+   `verify/run_322.py` and `verify/run_321.py` re-check (`verify/run_324.py` re-checks the weaker statements
+   of release v1.1).
 
 ## Verifying
 
-Requirements: Python ≥ 3.8 (standard library only), a C compiler, `curl`, about 7 GB of disk. With the default
+Requirements: Python ≥ 3.8 (standard library only), a C compiler, `curl`, about 8 GB of disk. With the default
 12 worker processes the checks use up to 12 GB of RAM; with `--jobs 1` they need about 5 GB and take about
 three times as long (`run_324.py`: 19 minutes).
 
 ```sh
 git clone https://github.com/ukniusanqian-alt/erdos504-n9-certificates
 cd erdos504-n9-certificates
-sh fetch.sh                  # certificates (0.3 GB) and seventeen proofs (2.9 GB) from the four releases; checks SHA-256
+sh fetch.sh                  # certificates (0.3 GB) and nineteen proofs (3.3 GB) from the five releases; checks SHA-256
 python3 verify/bridge_check.py
 python3 verify/run_all.py       # layer caps 17, 133, 155, 23 (and the bound 326 of release v1.0)
 python3 verify/run_323.py       # the six statements that give 322
 python3 verify/run_322.py       # the statement that gives 321
+python3 verify/run_321.py       # the statement that gives 320
 python3 verify/run_324.py       # optional: the five statements of release v1.1 (bound 323)
 python3 verify/tamper_test.py   # optional: damaged certificates must be rejected (part I)
 python3 verify/tamper_324.py    # optional: the same for part II
 python3 verify/tamper_324.py --data data323     # optional: the same for part III
 python3 verify/tamper_322.py    # optional: the same for part IV
+python3 verify/tamper_321.py    # optional: the same for part V
 ```
 
-For the bound 321 alone, `sh fetch.sh 327 && sh fetch.sh 323 && sh fetch.sh 322` followed by `run_all.py`,
-`run_323.py` and `run_322.py` is enough.
+For the bound 320 alone, `sh fetch.sh 327 && sh fetch.sh 323 && sh fetch.sh 322 && sh fetch.sh 321` followed by
+`run_all.py`, `run_323.py`, `run_322.py` and `run_321.py` is enough.
 
 `run_all.py` re-derives every "these words cannot occur together" fact with its own complete search, rebuilds
 five CNF formulas, and feeds each LRAT proof to the checker `verify/rup.c` (80 lines, RUP steps only). On a
@@ -118,7 +141,21 @@ With the caps 17, 133, 23 (run_all.py) and five-flip + seven-flip <= 172 (run_32
 Hence a width-17 configuration has at most 321 points.
 ```
 
-The bounds 322 and 321 need from `run_all.py` only the four layer caps (formulas `f3k134`, `f5k156`, `f7k24` and the
+`run_321.py` does the same for the certificates of part V (`data321/`): two formulas and two proofs. It reuses
+`arc322.c` and `rup.c`, takes about forty seconds on the same laptop (about three minutes with `--jobs 1`)
+and less than 1 GB of RAM. Expected last lines:
+
+```
+ALL CHECKS PASSED.
+Checked:  17 one-flip words and exactly 132 three-flip words  =>  at most 147 five-flip words.
+With the caps 17, 133, 155, 23 (run_all.py), five-flip + seven-flip <= 172 (run_323.py) and
+"133 three-flip words => at most 147 five-flip words" (run_322.py), not re-checked here:
+  133 three-flip words: at most 17 + 133 + 147 + 23 = 320;   132 and 17 one-flip words: at most 17 + 132 + 147 + 23 = 319;
+  132 and fewer one-flip words: at most 16 + 132 + 172 = 320;   at most 131: at most 17 + 131 + 172 = 320.
+Hence a width-17 configuration has at most 320 points.
+```
+
+The bounds 322, 321 and 320 need from `run_all.py` only the four layer caps (formulas `f3k134`, `f5k156`, `f7k24` and the
 direct count for the first layer). Branches A and B of part I and all of part II are implied by part III; they
 are kept as they were.
 
@@ -344,10 +381,90 @@ unsatisfiability of the formula. ∎
 
 No clause mentions a five-flip word: the five-flip layer enters only through the four groups.
 
+## Structure of the proof, part V: at most 320 points
+
+One more statement about the three-flip and the five-flip layer:
+
+> (∗∗) A labelable family with 17 one-flip words and exactly 132 three-flip words contains at most 147
+> five-flip words.
+
+By part IV, N ≤ 320 when n₃ = 133. If n₃ = 132 and n₁ = 17, then N ≤ 17 + 132 + 147 + 23 = 319 by (∗∗); if
+n₃ = 132 and n₁ ≤ 16, then N ≤ 16 + 132 + 172 = 320 by part III; and if n₃ ≤ 131, then N ≤ 17 + 131 + 172 = 320.
+So N ≤ 320.
+
+Symmetries and short-arc filtering are as in part IV (`run_321.py` checks the symmetry statement for the
+one-flip layer as well), and again no other test for "not labelable" is used. (∗∗) follows from two statements,
+A and B. Let H be the set of the 21 three-flip words with the numbers 0, 4, 9, 20, 29, 34, 56, 69, 78, 83, 120,
+137, 150, 159, 164, 220, 241, 258, 271, 280, 285 (three-flip words are numbered in increasing order of
+w(0) + 2w(1) + … + 2¹⁶w(16)), and call the 68 images of H under the symmetries *shapes*.
+
+> **A.** A labelable family with at least 132 three-flip words that contains a shape has at most 147
+> five-flip words.
+>
+> **B.** The three-flip words of a labelable family with 17 one-flip words and exactly 132 three-flip words
+> contain a shape.
+
+Both use the two partitions of part IV: with at least 132 three-flip words, at most four classes of each
+partition are empty, and with exactly 132, exactly four. The formulas have the 884 word variables and five
+variables per class ("the class is empty", "at least r of the classes up to this one are empty" for
+r = 1, …, 4), 2,244 variables in all; 4,472 clauses hold by the meaning of the class variables when each
+partition has at most four empty classes.
+
+**Certificate for A** (`data321/a/`). 1,523 seeds: sets of 3 to 33 three-flip words that fail the filtering,
+102,816 sets with their images. 34 groups of 10 to 114 three-flip words with their lists (271 to 1,074 five-flip
+words) and weighted rows (75,120 rows in all), exactly as in part IV; the largest cost is 14,798,552,213, below
+148·Q, and the verifier re-checks the lists, the rows and the cost for each of the 34 × 68 images (2,244
+distinct sets). The formula has the 9,112 incompatible pairs, the 102,816 seed images, the 2,244 group images,
+the 4,472 class clauses and 21 unit clauses "this word is in the family", one for each word of H: 118,665
+clauses. It is unsatisfiable (LRAT proof with 40,345 steps, 18 MB).
+
+*Proof of A.* By symmetry we may assume that the shape is H. If the family had at least 148 five-flip words,
+its three-flip words, with the class variables set according to their meaning, would satisfy every clause of
+the formula: no incompatible pair and no seed image is contained in a labelable family, no group image in one
+with 148 five-flip words, the class clauses hold because at most four classes of each partition are empty, and
+the unit clauses hold because the family contains H. ∎
+
+**Certificate for B** (`data321/b/`).
+
+* *The one-flip layer.* The 34 one-flip words form a single cycle under the rotation by one step, and a word
+  is incompatible with its rotation by one step. So 17 pairwise compatible one-flip words are every other word
+  of the cycle: there are only two such sets, and the rotation by one step exchanges them. Let P be one of
+  them (`phase.txt`). 34 of the 68 symmetries map P onto itself, among them the 17 rotations by an even number
+  of steps.
+* *Seeds.* 6,844 sets of 3 to 33 words that fail the filtering; 315 of them contain words of P besides
+  three-flip words. A set without words of P is used with its 68 images, a set with words of P with its images
+  under the 34 symmetries that keep P; the verifier filters each of the 451,316 images itself. The three-flip
+  part of such an image (447,576 distinct sets) is not contained in a labelable family that contains P.
+* *Formula.* The 9,112 incompatible pairs; the 447,576 three-flip parts; the 4,472 class clauses; 34 *targets*,
+  clauses "not all of these 36 words", where the 36 words always include a shape (they are the union of two
+  shapes; the verifier only checks that they include one); the clause N of part IV, saying that one of eight
+  named classes of the first partition is empty; and 32 unit clauses "this class of the first partition is not
+  empty". 461,227 clauses; unsatisfiable (LRAT proof with 1,522,075 steps, 1.5 GB, 367 MB compressed).
+* *N and the 32 unit clauses.* The rotation by two steps permutes the 136 classes of the first partition in
+  8 cycles of length 17, and N names one class of each cycle. Call the class reached from the named one by
+  k such rotations *column k* of its cycle (k ∈ Z₁₇). The 32 unit clauses concern exactly the columns 1, 2, 3, 4
+  of the 8 cycles. Every non-empty subset S of Z₁₇ with at most four elements has an element s such that
+  s + 1, s + 2, s + 3, s + 4 are not in S (the 17 residues are cut by S into at most four gaps, so one gap has
+  length at least 5; the verifier also runs through the 3,213 subsets).
+
+*Proof of B.* Let F be a labelable family with 17 one-flip and exactly 132 three-flip words. After a rotation
+by one step, if necessary, its one-flip words are the set P. Exactly four classes of the first partition contain
+no word of F; let S be the set of their columns and s as above. Rotating F by a suitable even number of steps
+moves column s to column 0. The rotated family is labelable, still contains P, has the same number of words
+in each layer, has an empty class in column 0 and none in the columns 1 to 4. Its three-flip words, with the
+class variables set according to their meaning, therefore satisfy every clause except possibly the targets. As
+the formula is unsatisfiable, some target is violated: the rotated family contains all its 36 words, hence a
+shape, and so does F, because the images of shapes are shapes. ∎
+
+*Proof of (∗∗).* By B the family contains a shape, and it has 132 three-flip words; by A it has at most 147
+five-flip words. ∎
+
+The hypothesis on the one-flip layer enters only through the 315 seeds that contain words of P.
+
 ## Formulas and proofs
 
 SHA-256 of the formulas (the first five are rebuilt by `run_all.py`, the others are shipped and audited by
-`run_324.py`, `run_323.py` and `run_322.py`) and of the proof files in the releases:
+`run_324.py`, `run_323.py`, `run_322.py` and `run_321.py`) and of the proof files in the releases:
 
 | formula | SHA-256 of the `.cnf` | SHA-256 of the `.lrat.xz` |
 |---|---|---|
@@ -368,10 +485,13 @@ SHA-256 of the formulas (the first five are rebuilt by `run_all.py`, the others 
 | `323-154` (in `data323/b154/input.cnf.xz`) | `c5a7671bb90ba92f088450b45018f58ca6e50a2a7a1959def3af23a4e9a14c1e` | `bf5f64bb3b310b8a09c0229b9e9a3e207319830caf64a4a058dd4903addd10c9` |
 | `323-155` (in `data323/b155/input.cnf.xz`) | `145c8052185839cb023a38a2c3aeddba05cea1099c0895e87ed8092191b5b3a9` | `fcc3a197f8f45591e4b4605af18a7b31000127723dab19134a4a032c5a6440b9` |
 | `322-b133` (in `data322/formula.cnf`) | `6ca8d190b0e7f488031a6887961e53f724f288291fd307319669513699edd96d` | `94d128fa419fbf275dc51b8f5a99c88609ed7a7fa59f6f4a8c049e3f0541ebf7` |
+| `321-a` (in `data321/a/formula.cnf`) | `9d27534ae16a725a8703c7b3716d02f5f2b11e950be702a79d805a0baed58bc8` | `74be3440dfb7118611d8c0294fc14a2131c6d51b3c89266e003cccd7abbee76b` |
+| `321-b` (in `data321/b/formula.cnf`) | `b36825b906b00677a4d0bcf980bb151ef5ef33c1f569564ef5bf8594725f9a2d` | `b2e24cf8311a6a887912033d4a026dd47552fac846f074cf183e88aa77945b38` |
 
 The proofs of part I were produced with CaDiCaL 1.9.5 (DRAT) and converted to LRAT with DRAT-trim; those of
-parts II, III and IV were written directly in LRAT by CaDiCaL 2.1.2. All of them contain only RUP steps, so the checker needs
-nothing beyond unit propagation along the given hints.
+parts II, III and IV were written directly in LRAT by CaDiCaL 2.1.2; those of part V are LRAT proofs from CaDiCaL
+which the first agent reduced to the steps that the empty clause depends on. All of them contain only RUP
+steps, so the checker needs nothing beyond unit propagation along the given hints.
 
 ## How this was produced, and by whom
 
@@ -400,17 +520,33 @@ nothing beyond unit propagation along the given hints.
   data (38 attempts) and no gap in the argument, and re-derived the seeds, all group images, the costs, the
   partitions, the clause set and the proof check with programs of its own; its remarks on input handling were
   adopted.
+* For part V the first agent found the shapes, the seeds, the groups, the two formulas and their proofs.
+  `run_321.py` was written for it by the second system in the same way as `run_322.py` (formats and variable
+  numbering learned by reading the first agent's checking programs, none of which is run), and reuses `arc322.c`
+  and `rup.c`. Further checks outside this repository: both formulas were solved again with another solver
+  (CaDiCaL 1.5.3; 54,408 and 2,122,971 conflicts) and those proofs were checked with a separately written
+  forward RUP checker; and another instance of the second system was asked to
+  break `run_321.py`. It found no gap in the argument, and nothing that is not established was accepted in 120
+  complete runs on altered inputs (114 were rejected; the other six alterations left the data valid) or in
+  about 370,000 clause-level cases against the clause audit. With programs of its
+  own (its own model of the words, filter and LRAT checker) it re-derived the one-flip statement by exhaustive
+  search, every seed image and group image, the costs, the clause sets of both formulas and both proof checks,
+  confirmed the normalisation behind N and the unit clauses by brute force over all sets of at most four empty
+  classes, and built labelled families with 17 one-flip and 132 three-flip words on which it watched the
+  argument work. Its remarks on input handling and wording were adopted.
 * The author set up and ran both agents and provided the computing time. No human has checked the mathematics
   line by line. This README was written with AI assistance.
 
 ## Limitations
 
 * Nothing here is formalised. The result depends on the Lean reduction cited above, on the short argument in
-  "From TBConfig to words", and on the correctness of about 3,100 lines of Python and 420 lines of C in `verify/`.
+  "From TBConfig to words", and on the correctness of about 4,000 lines of Python and 420 lines of C in `verify/`.
 * The two implementations agree on every formula, but they share the mathematical design. An independent
   re-derivation of the encodings from the definitions would be a valuable further check.
-* The case N = 321 is not covered. By part IV it would need n₁ = 17, n₃ = 132 and n₅ + n₇ = 172. Work on it
-  continues; results will be added here once they have passed the same re-verification.
+* The bound 320 is the one predicted by Sendov's formula. We did not examine the constructions behind the
+  other half of that prediction (configurations with 320 points), and nothing is claimed for N ≤ 320.
+* Parts IV and V do not give the layer-by-layer bound 147 for the five-flip layer: both need a hypothesis on
+  the three-flip layer (and part V one on the one-flip layer).
 
 ## Files
 
@@ -431,6 +567,8 @@ verify/tamper_324.py   negative tests for parts II and III
 verify/run_322.py      the verifier of part IV (133 three-flip words allow at most 147 five-flip words)
 verify/arc322.c        short-arc filtering used by run_322.py
 verify/tamper_322.py   negative tests for part IV
+verify/run_321.py      the verifier of part V (17 one-flip and 132 three-flip words allow at most 147 five-flip words)
+verify/tamper_321.py   negative tests for part V
 width15/               separate: the layer caps 15, 85, 57, 3 for width 15, with its own README and verifier
 fetch.sh, SHA256SUMS   download and integrity check of the release files
 ```
