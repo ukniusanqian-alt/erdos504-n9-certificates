@@ -1,4 +1,4 @@
-# Width 15 (n = 8): the per-layer caps 15, 85, 57, 3
+# Width 15 (n = 8): the per-layer caps 15, 85, 57, 3 (an independent re-derivation)
 
 **Result (computer-assisted, not formalised).** In the word model of the [main README](../README.md), taken
 with M = 15 instead of 17, a labelable family of words with f flips has at most
@@ -7,12 +7,16 @@ with M = 15 instead of 17, a labelable family of words with f flips has at most
 |---|---|---|---|---|
 | words | 15 | 85 | **57** | 3 |
 
-The value 57 for the five-flip layer is, as far as we know, new. The other three were known; they are included
-so that the four caps can be checked in one place, with one program.
+**None of these values is new** (see "Where this sits"). This directory is an independent re-derivation: other
+programs, another kind of certificate, the four caps checked in one place.
+
+*Correction (21 December 2026).* The first version of this file, published earlier the same day, called the value
+57 for the five-flip layer new. That was wrong: it had been proved on 10 December 2026 in Metavert's note, and
+again on 12 December in a pull request by `jangsa`. We had overlooked both.
 
 **Consequence.** A width-15 TB configuration has at most 15 + 85 + 57 + 3 = 160 points. Via the Lean reduction
 cited in the main README (with n = 8): among any 161 points in the plane there are three with an angle of at
-least 157.5°. This statement is not new, see below; what is new is that it now also follows layer by layer.
+least 157.5°. This statement is not new either.
 
 ## Where this sits
 
@@ -29,21 +33,25 @@ we know of was:
 | layer | cap | status |
 |---|---|---|
 | f = 1 | 15 | slot count (holds for every width) |
-| f = 3 | 85 | computer certificate by Hiseman (`cert_15_3.txt`, 6 December 2026); re-derived here independently |
-| f = 5 | 57 | **open**: "still running" in Hiseman's notes of 6 December 2026, no later update there; the slot count gives 63 |
+| f = 3 | 85 | computer certificate by Hiseman (`cert_15_3.txt`, 6 December 2026); Metavert's note (10 December 2026) |
+| f = 5 | 57 | Metavert's note, version 2.0.0 of 10 December 2026 (§4.5 of the note: 3,300 SAT instances, every proof accepted by the formally verified checker `cake_lpr`); a second certificate of 1,850 rows in [pull request #1](https://github.com/SeanHiseman/erdos504-sendov-substitution/pull/1) by `jangsa` to Hiseman's repository (12 December 2026). The slot count alone gives 63 |
 | f = 7 | 3 | slot count |
 
-So the per-layer caps now hold for every layer of every width M ≤ 15. (For M ≤ 13 they are due to Hiseman and
-others. Our search program reproduces those values, but we give certificates only for M = 15.)
+So the per-layer caps were already known for every layer of every width M ≤ 15: this is Theorem 6 of Metavert's
+[note](https://github.com/metavert-io/erdos-504/blob/main/note/NOTE.md). (As far as we can tell from the
+definitions, its "maximal valid sets of class f" are our words with f flips, and a family "with a cyclic
+realisation" is a labelable family.) Our search program reproduces the values for M ≤ 13, but we give
+certificates only for M = 15.
 
-What this is **not**. It says nothing new about the minimax angle: that a width-15 configuration has at most 160
-points was already shown by SAT in Metavert's [`erdos-504`](https://github.com/metavert-io/erdos-504) (the case
-D(7) there). The total does not imply the cap of a single layer, nor conversely; the layer-by-layer route is a
-second, independent derivation of the total, and one more data point for the per-layer conjecture. It is not a
-proof of anything for general n, it is not a Lean proof, and no claim to any prize is made.
+What this is **not**. It is not a new result: the four caps and the total 160 (the case D(7)) are in Metavert's
+[`erdos-504`](https://github.com/metavert-io/erdos-504), with SAT proofs checked by a formally verified checker,
+which is a stronger level of checking than ours. What this directory adds is one more derivation of the five-flip
+cap that shares no code and no certificate with the earlier ones: 7,950,786 unlabelable sets from our own search,
+and 757 refutations that are solved again and replayed by a small forward RUP checker. It is not a proof of
+anything for general n, it is not a Lean proof, and no claim to any prize is made.
 
-We could not read the comment thread of erdosproblems.com/504 automatically. If the five-flip cap was already
-obtained elsewhere, please open an issue and we will say so here.
+We could not read the comment thread of erdosproblems.com/504 automatically. If something relevant is
+missing here, please open an issue and we will say so.
 
 ## Statement
 
