@@ -12,6 +12,7 @@ of [Erdős Problem 504](https://www.erdosproblems.com/504) (Blumenthal's problem
 
 This repository contains the certificates, the SAT proofs and a small self-contained program that re-checks
 all of it from scratch in about twenty-five minutes.
+A separate, self-contained certificate for width 15 (n = 8) is in [`width15/`](width15/README.md).
 
 *History.* Release v1.0 (20 December 2026) proved the bound 326, i.e. the statement for 327 points. Release v1.1
 (same day) added five statements that brought it to 323, and release v1.2 (same day) six stronger ones that
@@ -430,6 +431,7 @@ verify/tamper_324.py   negative tests for parts II and III
 verify/run_322.py      the verifier of part IV (133 three-flip words allow at most 147 five-flip words)
 verify/arc322.c        short-arc filtering used by run_322.py
 verify/tamper_322.py   negative tests for part IV
+width15/               separate: the layer caps 15, 85, 57, 3 for width 15, with its own README and verifier
 fetch.sh, SHA256SUMS   download and integrity check of the release files
 ```
 
